@@ -44,6 +44,7 @@ const pinError = document.getElementById("pin-error");
 // DOM Elements for creating a new list
 const createListForm = document.getElementById("create-list-form");
 const createPinInput = document.getElementById("create-pin");
+const initialTodosInput = document.getElementById("initial-todos");
 const createdListInfo = document.getElementById("created-list-info");
 const shareLinkAnchor = document.getElementById("share-link");
 const sharePinDisplay = document.getElementById("share-pin");
@@ -123,7 +124,7 @@ pinSubmitBtn.addEventListener("click", () => {
 // Event Listener for adding a to-do item
 addTodoForm.addEventListener("submit", addTodo);
 
-// Event Listener for creating a new list
+// Event Listener for creating a new list with initial todos
 createListForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const pin = createPinInput.value.trim();
@@ -132,10 +133,15 @@ createListForm.addEventListener("submit", (event) => {
   const newListId = "list" + Date.now();
   // Encode the pin using base64
   const encodedPin = btoa(pin);
-  // Create an empty list in our simulated database with encoded pin
+  // Get initial todos from textarea, splitting by newlines and filtering empty strings
+  let initialTodos = [];
+  if (initialTodosInput.value.trim() !== "") {
+    initialTodos = initialTodosInput.value.split('\n').map(item => item.trim()).filter(item => item);
+  }
+  // Create a new list in our simulated database with encoded pin and initial todos
   database[newListId] = {
     pin: encodedPin,
-    todos: []
+    todos: initialTodos
   };
   // Persist the created list in localStorage
   saveCreatedList(newListId, encodedPin);
@@ -145,9 +151,9 @@ createListForm.addEventListener("submit", (event) => {
   shareLinkAnchor.textContent = shareURL;
   sharePinDisplay.textContent = pin;
   createdListInfo.classList.remove("hidden");
-  // Clear the create PIN field
+  // Clear the create PIN and initial todos fields
   createPinInput.value = "";
-  // Optionally, update the page to show that a new list was created
+  initialTodosInput.value = "";
 });
 
 // Initialize on load
