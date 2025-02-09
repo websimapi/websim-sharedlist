@@ -183,16 +183,21 @@ createListForm.addEventListener("submit", (event) => {
       .filter(item => item)
       .map(todo => encodeTodo(pin, todo));
   }
+  // Fix: Ensure the new list is added to the database simulation
   database[newListId] = {
     pin: encodedPin,
     todos: initialTodos
   };
   saveCreatedList(newListId, encodedPin);
+  // Update the share link to include the new list id in the query string
   const shareURL = `https://websim.ai/@api/sharedlist?list=${newListId}`;
   shareLinkAnchor.href = shareURL;
   shareLinkAnchor.textContent = shareURL;
   sharePinDisplay.textContent = pin;
   createdListInfo.classList.remove("hidden");
+  // Optionally update the URL so that the user can immediately access the new list if desired
+  history.pushState(null, "", `?list=${newListId}`);
+  // Reset the creation form fields
   createPinInput.value = "";
   initialTodosInput.value = "";
 });
