@@ -2,11 +2,19 @@
 const database = {
   "list1": {
     pin: "MTIzNA==", // base64 encoded "1234"
-    todos: ["Buy groceries", "Walk the dog", "Call Alice"]
+    // todos are stored encoded with the PIN, here using format: btoa(pin + ":" + todo)
+    todos: [
+      btoa("1234:Buy groceries"),
+      btoa("1234:Walk the dog"),
+      btoa("1234:Call Alice"),
+    ]
   },
   "list2": {
     pin: "NTY3OA==", // base64 encoded "5678"
-    todos: ["Finish project", "Book flight tickets"]
+    todos: [
+      btoa("5678:Finish project"),
+      btoa("5678:Book flight tickets"),
+    ]
   }
 };
 
@@ -28,6 +36,28 @@ function saveCreatedList(listId, encodedPin) {
   const lists = JSON.parse(localStorage.getItem("sharedLists") || "[]");
   lists.push({ id: listId, pin: encodedPin });
   localStorage.setItem("sharedLists", JSON.stringify(lists));
+}
+
+// Encoding and decoding utility functions for todo items
+function encodeTodo(pin, todo) {
+  // Format: pin:todo, then base64 encoded
+  return btoa(pin + ":" + todo);
+}
+
+function decodeTodo(pin, encodedTodo) {
+  try {
+    const decoded = atob(encodedTodo);
+    // Ensure that the todo was encoded with the same pin by checking prefix
+    const prefix = pin + ":";
+    if (decoded.startsWith(prefix)) {
+      return decoded.substring(prefix.length);
+    }
+    // If not, return the full decoded string (fallback)
+    return decoded;
+  } catch (e) {
+    console.error("Error decoding todo:", e);
+    return encodedTodo;
+  }
 }
 
 // DOM Elements for Todo and PIN validation
@@ -52,6 +82,7 @@ const sharePinDisplay = document.getElementById("share-pin");
 
 let currentListId = null;
 let currentListData = null;
+let currentPassword = null; // Will hold the correct password after PIN submission
 
 // Initialize the page: if a query string exists and corresponds to a list,
 // then hide the creation container and prompt for password.
@@ -81,6 +112,11 @@ function loadList() {
   currentListData = database[currentListId];
 }
 
+// Decode all todos using the provided pin
+function decodeTodos(pin) {
+  currentListData.todos = currentListData.todos.map(encodedTodo => decodeTodo(pin, encodedTodo));
+}
+
 // Render the todo list items
 function renderTodos() {
   todoListEl.innerHTML = "";
@@ -98,12 +134,15 @@ function renderTodos() {
   });
 }
 
-// Add new todo to the list and re-render
+// Add new todo to the list and re-render; encode the new todo with current password before storage
 function addTodo(event) {
   event.preventDefault();
   const todoText = newTodoInput.value.trim();
   if (todoText !== "") {
-    currentListData.todos.push(todoText);
+    const encodedTodo = encodeTodo(currentPassword, todoText);
+    currentListData.todos.push(encodedTodo);
+    // Decode list again before rendering so display remains in plain text
+    decodeTodos(currentPassword);
     newTodoInput.value = "";
     renderTodos();
   }
@@ -115,6 +154,9 @@ pinSubmitBtn.addEventListener("click", () => {
   const enteredPin = pinInput.value.trim();
   loadList();
   if (validatePIN(enteredPin)) {
+    currentPassword = enteredPin;
+    // Decode todos using the correct password
+    decodeTodos(enteredPin);
     pinContainer.classList.add("hidden");
     todoContainer.classList.remove("hidden");
     renderTodos();
@@ -135,7 +177,11 @@ createListForm.addEventListener("submit", (event) => {
   const encodedPin = btoa(pin);
   let initialTodos = [];
   if (initialTodosInput.value.trim() !== "") {
-    initialTodos = initialTodosInput.value.split('\n').map(item => item.trim()).filter(item => item);
+    // Encode each todo item with the PIN
+    initialTodos = initialTodosInput.value.split('\n')
+      .map(item => item.trim())
+      .filter(item => item)
+      .map(todo => encodeTodo(pin, todo));
   }
   database[newListId] = {
     pin: encodedPin,
