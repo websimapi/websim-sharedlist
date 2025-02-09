@@ -13,12 +13,14 @@ const database = {
 // Util to get query parameters as an object
 function getQueryParams() {
   const params = {};
-  window.location.search.substring(1).split('&').forEach(pair => {
-    if(pair) {
-      const [key, value] = pair.split('=');
-      params[decodeURIComponent(key)] = decodeURIComponent(value || '');
-    }
-  });
+  window.location.search.substring(1)
+    .split('&')
+    .forEach(pair => {
+      if(pair) {
+        const [key, value] = pair.split('=');
+        params[decodeURIComponent(key)] = decodeURIComponent(value || '');
+      }
+    });
   return params;
 }
 
@@ -52,16 +54,18 @@ const sharePinDisplay = document.getElementById("share-pin");
 let currentListId = null;
 let currentListData = null;
 
-// Initialize the page
+// Initialize the page on load
 function init() {
   const params = getQueryParams();
-  // If query string contains a list id and exists in our database, show PIN prompt
+  // If query string contains a list id and exists in our database, immediately prompt for PIN
   if (params.list && database[params.list]) {
     currentListId = params.list;
     noListContainer.classList.add("hidden");
     pinContainer.classList.remove("hidden");
+    // Auto focus on the PIN input field for better UX
+    pinInput.focus();
   } else {
-    // Show the "no list" message if no valid list is specified
+    // If no valid list is specified, display the corresponding message
     noListContainer.classList.remove("hidden");
   }
 }
@@ -113,11 +117,15 @@ pinSubmitBtn.addEventListener("click", () => {
   const enteredPin = pinInput.value.trim();
   loadList();
   if (validatePIN(enteredPin)) {
+    // Hide encrypted pin prompt and display to-do list
     pinContainer.classList.add("hidden");
     todoContainer.classList.remove("hidden");
     renderTodos();
   } else {
     pinError.classList.remove("hidden");
+    // Optionally, clear the PIN field and refocus for a better user experience
+    pinInput.value = "";
+    pinInput.focus();
   }
 });
 
@@ -145,8 +153,8 @@ createListForm.addEventListener("submit", (event) => {
   };
   // Persist the created list in localStorage
   saveCreatedList(newListId, encodedPin);
-  // Prepare shareable URL using the provided URL and query string
-  const shareURL = `https://websim.ai/@api/sharedlist?list=${newListId}`;
+  // Prepare shareable URL
+  const shareURL = `${window.location.origin + window.location.pathname}?list=${newListId}`;
   shareLinkAnchor.href = shareURL;
   shareLinkAnchor.textContent = shareURL;
   sharePinDisplay.textContent = pin;
