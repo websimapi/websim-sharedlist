@@ -117,7 +117,7 @@ pinSubmitBtn.addEventListener("click", () => {
   const enteredPin = pinInput.value.trim();
   loadList();
   if (validatePIN(enteredPin)) {
-    // Hide encrypted pin prompt and display to-do list
+    // Hide PIN prompt and display to-do list
     pinContainer.classList.add("hidden");
     todoContainer.classList.remove("hidden");
     renderTodos();
