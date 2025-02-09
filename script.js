@@ -13,14 +13,12 @@ const database = {
 // Util to get query parameters as an object
 function getQueryParams() {
   const params = {};
-  window.location.search.substring(1)
-    .split('&')
-    .forEach(pair => {
-      if(pair) {
-        const [key, value] = pair.split('=');
-        params[decodeURIComponent(key)] = decodeURIComponent(value || '');
-      }
-    });
+  window.location.search.substring(1).split('&').forEach(pair => {
+    if(pair) {
+      const [key, value] = pair.split('=');
+      params[decodeURIComponent(key)] = decodeURIComponent(value || '');
+    }
+  });
   return params;
 }
 
@@ -54,18 +52,18 @@ const sharePinDisplay = document.getElementById("share-pin");
 let currentListId = null;
 let currentListData = null;
 
-// Initialize the page on load
+// Initialize the page
 function init() {
   const params = getQueryParams();
-  // If query string contains a list id and exists in our database, immediately prompt for PIN
+  // If query string contains a list id and exists in our database, prompt for PIN
   if (params.list && database[params.list]) {
     currentListId = params.list;
     noListContainer.classList.add("hidden");
     pinContainer.classList.remove("hidden");
-    // Auto focus on the PIN input field for better UX
+    // Autofocus the PIN input for immediate entry
     pinInput.focus();
   } else {
-    // If no valid list is specified, display the corresponding message
+    // No valid list specified, show the "no list" message
     noListContainer.classList.remove("hidden");
   }
 }
@@ -83,7 +81,7 @@ function loadList() {
   currentListData = database[currentListId];
 }
 
-// Render the todo list items
+// Render the todos in the list
 function renderTodos() {
   todoListEl.innerHTML = "";
   currentListData.todos.forEach((todo, index) => {
@@ -117,19 +115,15 @@ pinSubmitBtn.addEventListener("click", () => {
   const enteredPin = pinInput.value.trim();
   loadList();
   if (validatePIN(enteredPin)) {
-    // Hide PIN prompt and display to-do list
     pinContainer.classList.add("hidden");
     todoContainer.classList.remove("hidden");
     renderTodos();
   } else {
     pinError.classList.remove("hidden");
-    // Optionally, clear the PIN field and refocus for a better user experience
-    pinInput.value = "";
-    pinInput.focus();
   }
 });
 
-// Event Listener for adding a to-do item
+// Event Listener for adding a new to-do item
 addTodoForm.addEventListener("submit", addTodo);
 
 // Event Listener for creating a new list with initial todos
