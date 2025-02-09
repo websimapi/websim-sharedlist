@@ -1,28 +1,43 @@
-// A simulated database of shared lists
-const database = {
-  "list1": {
-    pin: "MTIzNA==", // base64 encoded "1234"
-    // todos are stored encoded with the PIN, here using format: btoa(pin + ":" + todo)
-    todos: [
-      btoa("1234:Buy groceries"),
-      btoa("1234:Walk the dog"),
-      btoa("1234:Call Alice"),
-    ]
-  },
-  "list2": {
-    pin: "NTY3OA==", // base64 encoded "5678"
-    todos: [
-      btoa("5678:Finish project"),
-      btoa("5678:Book flight tickets"),
-    ]
-  }
-};
+// Retrieve the database from localStorage, or initialize if not present.
+function getDatabase() {
+  return JSON.parse(localStorage.getItem("sharedDatabase") || "{}");
+}
+
+// Save the current database object to localStorage.
+function saveDatabase(db) {
+  localStorage.setItem("sharedDatabase", JSON.stringify(db));
+}
+
+// Initialize the in-memory database from localStorage or with default demo data.
+let database = getDatabase();
+if (Object.keys(database).length === 0) {
+  // Initialize with demo lists if none exists
+  database = {
+    "list1": {
+      pin: "MTIzNA==", // base64 encoded "1234"
+      // todos are stored encoded with the PIN, here using format: btoa(pin + ":" + todo)
+      todos: [
+        btoa("1234:Buy groceries"),
+        btoa("1234:Walk the dog"),
+        btoa("1234:Call Alice"),
+      ]
+    },
+    "list2": {
+      pin: "NTY3OA==", // base64 encoded "5678"
+      todos: [
+        btoa("5678:Finish project"),
+        btoa("5678:Book flight tickets"),
+      ]
+    }
+  };
+  saveDatabase(database);
+}
 
 // Util to get query parameters as an object
 function getQueryParams() {
   const params = {};
   window.location.search.substring(1).split('&').forEach(pair => {
-    if(pair) {
+    if (pair) {
       const [key, value] = pair.split('=');
       params[decodeURIComponent(key)] = decodeURIComponent(value || '');
     }
@@ -88,7 +103,7 @@ let currentPassword = null; // Will hold the correct password after PIN submissi
 // then hide the creation container and prompt for password.
 function init() {
   const params = getQueryParams();
-  if (params.list && database[params.list]) {
+  if (params.list && getDatabase()[params.list]) {
     currentListId = params.list;
     noListContainer.classList.add("hidden");
     pinContainer.classList.remove("hidden");
@@ -107,9 +122,10 @@ function validatePIN(pin) {
   return false;
 }
 
-// Load list data from the "database"
+// Load list data from the "database" in localStorage
 function loadList() {
-  currentListData = database[currentListId];
+  const db = getDatabase();
+  currentListData = db[currentListId];
 }
 
 // Decode all todos using the provided pin
@@ -126,7 +142,12 @@ function renderTodos() {
     const delBtn = document.createElement("button");
     delBtn.textContent = "Delete";
     delBtn.addEventListener("click", () => {
+      // Remove the encoded todo from the database array.
       currentListData.todos.splice(index, 1);
+      // Save change into localStorage database
+      const db = getDatabase();
+      db[currentListId].todos = currentListData.todos;
+      saveDatabase(db);
       renderTodos();
     });
     li.appendChild(delBtn);
@@ -140,7 +161,11 @@ function addTodo(event) {
   const todoText = newTodoInput.value.trim();
   if (todoText !== "") {
     const encodedTodo = encodeTodo(currentPassword, todoText);
+    // Add encoded todo and then update database persistence
     currentListData.todos.push(encodedTodo);
+    const db = getDatabase();
+    db[currentListId].todos = currentListData.todos;
+    saveDatabase(db);
     // Decode list again before rendering so display remains in plain text
     decodeTodos(currentPassword);
     newTodoInput.value = "";
@@ -183,21 +208,20 @@ createListForm.addEventListener("submit", (event) => {
       .filter(item => item)
       .map(todo => encodeTodo(pin, todo));
   }
-  // Fix: Ensure the new list is added to the database simulation
-  database[newListId] = {
+  // Update the database object and persist it to localStorage
+  const db = getDatabase();
+  db[newListId] = {
     pin: encodedPin,
     todos: initialTodos
   };
+  saveDatabase(db);
+  // Also save created list info in localStorage for ease of reference
   saveCreatedList(newListId, encodedPin);
-  // Update the share link to include the new list id in the query string
   const shareURL = `https://websim.ai/@api/sharedlist?list=${newListId}`;
   shareLinkAnchor.href = shareURL;
   shareLinkAnchor.textContent = shareURL;
   sharePinDisplay.textContent = pin;
   createdListInfo.classList.remove("hidden");
-  // Optionally update the URL so that the user can immediately access the new list if desired
-  history.pushState(null, "", `?list=${newListId}`);
-  // Reset the creation form fields
   createPinInput.value = "";
   initialTodosInput.value = "";
 });
