@@ -1,16 +1,16 @@
 // A simulated database of shared lists
 const database = {
   "list1": {
-    pin: "1234",
+    pin: "MTIzNA==", // base64 encoded "1234"
     todos: ["Buy groceries", "Walk the dog", "Call Alice"]
   },
   "list2": {
-    pin: "5678",
+    pin: "NTY3OA==", // base64 encoded "5678"
     todos: ["Finish project", "Book flight tickets"]
   }
 };
 
-// Utility to get query parameters as an object
+// Util to get query parameters as an object
 function getQueryParams() {
   const params = {};
   window.location.search.substring(1).split('&').forEach(pair => {
@@ -22,7 +22,15 @@ function getQueryParams() {
   return params;
 }
 
-// DOM Elements
+// Persist created list IDs in localStorage under key "sharedLists"
+// It will be an array of objects: { id: string, pin: string }
+function saveCreatedList(listId, encodedPin) {
+  const lists = JSON.parse(localStorage.getItem("sharedLists") || "[]");
+  lists.push({ id: listId, pin: encodedPin });
+  localStorage.setItem("sharedLists", JSON.stringify(lists));
+}
+
+// DOM Elements for Todo and PIN validation
 const todoContainer = document.getElementById("todo-container");
 const pinContainer = document.getElementById("pin-container");
 const noListContainer = document.getElementById("no-list");
@@ -33,24 +41,33 @@ const pinInput = document.getElementById("pin-input");
 const pinSubmitBtn = document.getElementById("pin-submit");
 const pinError = document.getElementById("pin-error");
 
+// DOM Elements for creating a new list
+const createListForm = document.getElementById("create-list-form");
+const createPinInput = document.getElementById("create-pin");
+const createdListInfo = document.getElementById("created-list-info");
+const shareLinkAnchor = document.getElementById("share-link");
+const sharePinDisplay = document.getElementById("share-pin");
+
 let currentListId = null;
 let currentListData = null;
 
 // Initialize the page
 function init() {
   const params = getQueryParams();
+  // If query string contains a list id and exists in our database, show PIN prompt
   if (params.list && database[params.list]) {
     currentListId = params.list;
-   ! noListContainer.classList.add("hidden");
+    noListContainer.classList.add("hidden");
     pinContainer.classList.remove("hidden");
   } else {
+    // Show the "no list" message if no valid list is specified
     noListContainer.classList.remove("hidden");
   }
 }
 
-// Validate PIN
+// Validate PIN using base64 encoding for comparison
 function validatePIN(pin) {
-  if (currentListData && currentListData.pin === pin) {
+  if (currentListData && currentListData.pin === btoa(pin)) {
     return true;
   }
   return false;
@@ -90,7 +107,7 @@ function addTodo(event) {
   }
 }
 
-// Event Listeners
+// Event Listener for PIN submission
 pinSubmitBtn.addEventListener("click", () => {
   const enteredPin = pinInput.value.trim();
   loadList();
@@ -103,7 +120,35 @@ pinSubmitBtn.addEventListener("click", () => {
   }
 });
 
+// Event Listener for adding a to-do item
 addTodoForm.addEventListener("submit", addTodo);
+
+// Event Listener for creating a new list
+createListForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const pin = createPinInput.value.trim();
+  if (pin === "") return;
+  // Generate a unique list ID (e.g., using timestamp)
+  const newListId = "list" + Date.now();
+  // Encode the pin using base64
+  const encodedPin = btoa(pin);
+  // Create an empty list in our simulated database with encoded pin
+  database[newListId] = {
+    pin: encodedPin,
+    todos: []
+  };
+  // Persist the created list in localStorage
+  saveCreatedList(newListId, encodedPin);
+  // Prepare shareable URL
+  const shareURL = `${window.location.origin + window.location.pathname}?list=${newListId}`;
+  shareLinkAnchor.href = shareURL;
+  shareLinkAnchor.textContent = shareURL;
+  sharePinDisplay.textContent = pin;
+  createdListInfo.classList.remove("hidden");
+  // Clear the create PIN field
+  createPinInput.value = "";
+  // Optionally, update the page to show that a new list was created
+});
 
 // Initialize on load
 init();

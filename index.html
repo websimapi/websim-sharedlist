@@ -11,6 +11,21 @@
     <p>Easily share and manage your to-do lists with password protection!</p>
   </header>
   <main>
+    <!-- Creation section for new shared lists -->
+    <section id="create-list-container">
+      <h2>Create a New List</h2>
+      <form id="create-list-form">
+        <input type="password" id="create-pin" placeholder="Enter a PIN for your list" required>
+        <button type="submit">Create List</button>
+      </form>
+      <div id="created-list-info" class="hidden">
+        <p>Your list has been created!</p>
+        <p>Share this URL with others: <a id="share-link" href="#">Link</a></p>
+        <p>Password: <span id="share-pin"></span></p>
+      </div>
+    </section>
+    
+    <!-- Existing Todo list section -->
     <div id="todo-container" class="hidden">
       <ul id="todo-list">
         <!-- List items will appear here -->

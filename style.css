@@ -26,11 +26,22 @@ main {
   box-shadow: 0 0 6px rgba(0,0,0,0.1);
 }
 
+/* New styles for create list container */
+#create-list-container {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #ccc;
+}
+
+#create-list-container h2 {
+  margin-top: 0;
+}
+
 .hidden {
   display: none;
 }
 
-#error {
+#error, .error {
   color: red;
   margin-top: 1rem;
 }
