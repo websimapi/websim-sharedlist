@@ -14,7 +14,7 @@ const database = {
 function getQueryParams() {
   const params = {};
   window.location.search.substring(1).split('&').forEach(pair => {
-    if (pair) {
+    if(pair) {
       const [key, value] = pair.split('=');
       params[decodeURIComponent(key)] = decodeURIComponent(value || '');
     }
@@ -36,7 +36,7 @@ const pinContainer = document.getElementById("pin-container");
 const noListContainer = document.getElementById("no-list");
 const todoListEl = document.getElementById("todo-list");
 const addTodoForm = document.getElementById("add-todo-form");
-const newTodoInput = document.getElementById("new-todo Curt");
+const newTodoInput = document.getElementById("new-todo");
 const pinInput = document.getElementById("pin-input");
 const pinSubmitBtn = document.getElementById("pin-submit");
 const pinError = document.getElementById("pin-error");
@@ -145,14 +145,8 @@ createListForm.addEventListener("submit", (event) => {
   };
   // Persist the created list in localStorage
   saveCreatedList(newListId, encodedPin);
-  // Retrieve project URL metadata from the page's meta tag
-  let metaUrl = window.location.origin + window.location.pathname;
-  const metaTag = document.querySelector('meta[property="og:url"]');
-  if (metaTag) {
-    metaUrl = metaTag.getAttribute("content");
-  }
-  // Prepare shareable URL using the metadata URL
-  const shareURL = `${metaUrl}?list=${newListId}`;
+  // Prepare shareable URL using the provided URL and query string
+  const shareURL = `https://websim.ai/@api/sharedlist?list=${newListId}`;
   shareLinkAnchor.href = shareURL;
   shareLinkAnchor.textContent = shareURL;
   sharePinDisplay.textContent = pin;
