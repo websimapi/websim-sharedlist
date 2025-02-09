@@ -34,6 +34,7 @@ function saveCreatedList(listId, encodedPin) {
 const todoContainer = document.getElementById("todo-container");
 const pinContainer = document.getElementById("pin-container");
 const noListContainer = document.getElementById("no-list");
+const createListContainer = document.getElementById("create-list-container");
 const todoListEl = document.getElementById("todo-list");
 const addTodoForm = document.getElementById("add-todo-form");
 const newTodoInput = document.getElementById("new-todo");
@@ -52,18 +53,17 @@ const sharePinDisplay = document.getElementById("share-pin");
 let currentListId = null;
 let currentListData = null;
 
-// Initialize the page
+// Initialize the page: if a query string exists and corresponds to a list,
+// then hide the creation container and prompt for password.
 function init() {
   const params = getQueryParams();
-  // If query string contains a list id and exists in our database, prompt for PIN
   if (params.list && database[params.list]) {
     currentListId = params.list;
     noListContainer.classList.add("hidden");
     pinContainer.classList.remove("hidden");
-    // Autofocus the PIN input for immediate entry
-    pinInput.focus();
+    createListContainer.classList.add("hidden");
   } else {
-    // No valid list specified, show the "no list" message
+    // Show the "no list" message if no valid list is specified
     noListContainer.classList.remove("hidden");
   }
 }
@@ -81,13 +81,12 @@ function loadList() {
   currentListData = database[currentListId];
 }
 
-// Render the todos in the list
+// Render the todo list items
 function renderTodos() {
   todoListEl.innerHTML = "";
   currentListData.todos.forEach((todo, index) => {
     const li = document.createElement("li");
     li.textContent = todo;
-    // Add a delete button for each item
     const delBtn = document.createElement("button");
     delBtn.textContent = "Delete";
     delBtn.addEventListener("click", () => {
@@ -110,7 +109,8 @@ function addTodo(event) {
   }
 }
 
-// Event Listener for PIN submission
+// Event Listener for PIN submission: on load, if query string exists,
+// user is prompted for the PIN, and on correct PIN, list data is rendered.
 pinSubmitBtn.addEventListener("click", () => {
   const enteredPin = pinInput.value.trim();
   loadList();
@@ -123,7 +123,7 @@ pinSubmitBtn.addEventListener("click", () => {
   }
 });
 
-// Event Listener for adding a new to-do item
+// Event Listener for adding a to-do item
 addTodoForm.addEventListener("submit", addTodo);
 
 // Event Listener for creating a new list with initial todos
@@ -131,29 +131,22 @@ createListForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const pin = createPinInput.value.trim();
   if (pin === "") return;
-  // Generate a unique list ID (e.g., using timestamp)
   const newListId = "list" + Date.now();
-  // Encode the pin using base64
   const encodedPin = btoa(pin);
-  // Get initial todos from textarea, splitting by newlines and filtering empty strings
   let initialTodos = [];
   if (initialTodosInput.value.trim() !== "") {
     initialTodos = initialTodosInput.value.split('\n').map(item => item.trim()).filter(item => item);
   }
-  // Create a new list in our simulated database with encoded pin and initial todos
   database[newListId] = {
     pin: encodedPin,
     todos: initialTodos
   };
-  // Persist the created list in localStorage
   saveCreatedList(newListId, encodedPin);
-  // Prepare shareable URL
-  const shareURL = `${window.location.origin + window.location.pathname}?list=${newListId}`;
+  const shareURL = `https://websim.ai/@api/sharedlist?list=${newListId}`;
   shareLinkAnchor.href = shareURL;
   shareLinkAnchor.textContent = shareURL;
   sharePinDisplay.textContent = pin;
   createdListInfo.classList.remove("hidden");
-  // Clear the create PIN and initial todos fields
   createPinInput.value = "";
   initialTodosInput.value = "";
 });
