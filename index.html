@@ -1,0 +1,36 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shared Do To List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Shared Do To List</h1>
+    <p>Easily share and manage your to-do lists with password protection!</p>
+  </header>
+  <main>
+    <div id="todo-container" class="hidden">
+      <ul id="todo-list">
+        <!-- List items will appear here -->
+      </ul>
+      <form id="add-todo-form">
+        <input type="text" id="new-todo" placeholder="Add a new to-do" required>
+        <button type="submit">Add</button>
+      </form>
+    </div>
+    <div id="pin-container" class="hidden">
+      <p>Please enter the PIN for this To Do List:</p>
+      <input type="password" id="pin-input" placeholder="Enter PIN">
+      <button id="pin-submit">Submit</button>
+      <p id="pin-error" class="error hidden">Incorrect PIN. Please try again.</p>
+    </div>
+    <div id="no-list">
+      <p>No list specified. To view a shared to-do list, use the query string <code>?list=your_list_id</code> in the URL.</p>
+    </div>
+  </main>
+  <script src="script.js" type="module"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
